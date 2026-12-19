@@ -1,0 +1,1372 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#083b2c">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192x192.png">
+<title>NCPR 2025 タイムライン演習｜v5 ランダム生成</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#eef1ec; --surface:#fff; --surface-2:#f5f8f4;
+  --ink:#0f1f19; --muted:#4f6459;
+  --green:#0b7a5a; --green-dark:#07553f; --green-deep:#083b2c; --green-weak:#e2f2eb;
+  --blue:#1a6ea8; --blue-weak:#e5eff7;
+  --amber:#8e5c09; --amber-weak:#fbf1de;
+  --red:#9c2b2b; --red-weak:#faeceb;
+  --line:#d2ded6; --line-strong:#b6c8bd;
+  --radius:14px;
+  --sh:0 1px 2px rgba(15,31,25,.05),0 14px 34px -22px rgba(15,31,25,.45);
+  --s0:clamp(.98rem,.94rem+.24vw,1.07rem);
+  --s1:clamp(1.1rem,1rem+.5vw,1.36rem);
+  --s2:clamp(1.55rem,1.25rem+1.5vw,2.3rem);
+  --s3:clamp(2rem,1.4rem+2.8vw,3.3rem);
+  --sp:clamp(1rem,.8rem+1vw,1.5rem);
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font:400 var(--s0)/1.82 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;
+  overflow-wrap:anywhere;
+}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+h1,h2,h3{font-family:"Zen Kaku Gothic New","Noto Sans JP","Hiragino Sans",sans-serif;font-feature-settings:"palt"}
+
+.hero{background:linear-gradient(155deg,var(--green-deep) 0%,#0d5a44 62%,#0b7a5a 100%);color:#fff;padding:clamp(2rem,5vw,3.6rem) var(--sp) clamp(1.6rem,4vw,2.6rem);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:linear-gradient(90deg,var(--green) 0 40%,#7fc9ae 40% 55%,#e0b062 55% 72%,#7fc9ae 72% 100%)}
+.hero-in{max-width:900px;margin:0 auto;position:relative;z-index:1}
+.eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#9fd9c4;margin-bottom:1rem}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:#7fe0b8;display:block}
+h1{font-size:var(--s3);line-height:1.14;letter-spacing:-.035em;margin:0;font-weight:900;max-width:20ch}
+h1 em{font-style:normal;color:#8fe6c4}
+.dek{max-width:62ch;margin:.9rem 0 0;color:#cfe6dc}
+.dek strong{color:#fff}
+.ruler{margin-top:1.6rem;min-width:0}
+.ruler-ticks{display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.22);padding-top:0;position:relative}
+.ruler-ticks span{position:relative;font-family:var(--mono);font-size:.68rem;color:#9fd9c4;padding-top:.55rem}
+.ruler-ticks span::before{content:"";position:absolute;left:0;top:-1px;width:1px;height:9px;background:rgba(255,255,255,.4)}
+.ruler-cap{margin-top:.55rem;font-size:.76rem;color:#9fd9c4;font-family:var(--mono);letter-spacing:.04em}
+
+main{max-width:900px;margin:0 auto;padding:var(--sp)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--sh);padding:clamp(1.1rem,2.5vw,1.7rem)}
+.stack{display:grid;gap:1.1rem;margin-top:1.1rem}
+.btn{border:0;border-radius:10px;cursor:pointer;font-weight:700;font-family:"Zen Kaku Gothic New",sans-serif;transition:transform .12s ease,background .12s ease,box-shadow .12s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn-go{background:var(--green);color:#fff;padding:.82rem 1.3rem;box-shadow:0 6px 16px -8px rgba(11,122,90,.75)}
+.btn-go:hover{background:var(--green-dark)}
+.btn-quiet{background:var(--surface-2);color:var(--green-dark);border:1px solid var(--line-strong);padding:.72rem 1.05rem}
+.btn-quiet:hover{background:#e9f2ec}
+.btn-ghost{background:transparent;color:var(--muted);border:1px dashed var(--line-strong);padding:.6rem 1rem;font-size:.88em}
+.btn-ghost:hover{background:var(--surface-2)}
+.hidden{display:none!important}
+
+.start h2{font-size:var(--s1);margin:0 0 .5rem;font-weight:800}
+.start p{margin:.3rem 0;color:var(--muted)}
+.start-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(210px,.75fr);gap:1.3rem;align-items:start}
+.legend{background:var(--green-weak);border-left:4px solid var(--green);border-radius:0 10px 10px 0;padding:.9rem 1rem;font-size:.9rem}
+.legend b{display:block;font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;color:var(--green-dark);margin-bottom:.35rem}
+.legend ol{margin:0;padding-left:1.15rem}
+.legend li{margin:.18rem 0}
+.start-actions{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center;margin-top:1.1rem}
+
+.casebar{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:.9rem}
+.case-id{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;color:var(--green);font-weight:600}
+.case-title{font-size:var(--s1);margin:.15rem 0 .3rem;font-weight:800;line-height:1.35}
+.ga{display:flex;gap:.4rem;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:.72rem;padding:.16rem .58rem;border-radius:999px;border:1px solid var(--line-strong);color:var(--muted);background:var(--surface-2)}
+.tag.warn{border-color:#e8cfa4;background:var(--amber-weak);color:var(--amber)}
+
+.clock{background:var(--green-deep);border-radius:12px;padding:.85rem 1.05rem 1rem;color:#fff;margin-bottom:1.1rem}
+.clock-top{display:flex;justify-content:space-between;align-items:baseline;gap:.8rem;flex-wrap:wrap}
+.clock-lab{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;color:#8ecdb6;text-transform:uppercase}
+.clock-val{font-family:var(--mono);font-size:clamp(1.6rem,1.1rem+2vw,2.2rem);font-weight:600;line-height:1;letter-spacing:-.02em}
+.clock-val small{font-size:.42em;color:#8ecdb6;margin-left:.18em;font-weight:500}
+.clock-scene{font-size:.88rem;color:#cfe6dc}
+.clock-track{position:relative;height:26px;margin-top:.85rem;border-top:1px solid rgba(255,255,255,.26)}
+.clock-track .tick{position:absolute;top:-1px;width:1px;height:8px;background:rgba(255,255,255,.42)}
+.clock-track .tlab{position:absolute;top:11px;font-family:var(--mono);font-size:.62rem;color:#8ecdb6;transform:translateX(-50%)}
+.clock-mark{position:absolute;top:-7px;width:9px;height:9px;border-radius:50%;background:#8fe6c4;transform:translateX(-50%);box-shadow:0 0 0 3px rgba(143,230,196,.28);transition:left .45s ease}
+@media (prefers-reduced-motion:reduce){.clock-mark{transition:none}}
+
+.findings{border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:0 12px 12px 0;background:var(--surface-2);padding:.9rem 1.1rem;margin-bottom:1.1rem}
+.findings b{display:block;font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;color:var(--blue);margin-bottom:.45rem}
+.findings ul{margin:0;padding-left:1.2rem}
+.findings li{margin:.16rem 0}
+.hr-box{margin-top:.75rem;padding-top:.7rem;border-top:1px dashed var(--line-strong);display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.hr-num{font-family:var(--mono);font-size:1.3rem;font-weight:600;color:var(--green-dark);line-height:1}
+.hr-num small{font-size:.5em;color:var(--muted);margin-left:.1em}
+.hr-calc{font-family:var(--mono);font-size:.76rem;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:7px;padding:.2rem .55rem}
+
+.spo2-wrap{margin-bottom:1.1rem}
+.spo2-btn{display:inline-flex;align-items:center;gap:.4rem;background:var(--amber-weak);color:var(--amber);border:1px solid #e8cfa4;border-radius:8px;padding:.45rem .8rem;font-size:.82em;font-weight:700;cursor:pointer}
+.spo2-btn:hover{background:#f5e6cc}
+.spo2-panel{display:none;background:#fff;border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem;margin-top:.55rem}
+.spo2-panel.open{display:block;animation:fade .25s ease}
+.spo2-table{width:100%;border-collapse:collapse;font-size:.9em}
+.spo2-table th,.spo2-table td{padding:.5rem .6rem;border-bottom:1px solid var(--line);text-align:center}
+.spo2-table th{background:var(--surface-2);color:var(--muted);font-size:.82em}
+.spo2-note{color:var(--muted);font-size:.82em;margin-top:.5rem}
+
+.prompt{font-weight:800;margin:0 0 .7rem;display:flex;gap:.55rem;align-items:center;font-family:"Zen Kaku Gothic New",sans-serif}
+.prompt::before{content:"";width:1.55rem;height:1.55rem;flex:0 0 auto;border-radius:50%;background:var(--amber-weak);border:2px solid #e3c290;display:block}
+.choices{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem}
+@media(min-width:640px){.choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.choice{width:100%;text-align:left;background:#fff;border:1.5px solid var(--line-strong);border-radius:11px;padding:.8rem .95rem;display:grid;grid-template-columns:1.7rem minmax(0,1fr);gap:.7rem;cursor:pointer;color:var(--ink);transition:border-color .13s,background .13s,transform .13s}
+.choice:hover:not(:disabled){border-color:var(--green);background:#f2f9f5;transform:translateY(-1px)}
+.choice:disabled{cursor:default;opacity:.92}
+.choice-no{display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--green-deep);color:#fff;font-family:var(--mono);font-size:.78rem;font-weight:600;line-height:1}
+.choice-txt{line-height:1.62}
+.choice.is-right{border-color:var(--green);background:var(--green-weak)}
+.choice.is-wrong{border-color:#dba6a2;background:var(--red-weak)}
+.choice.is-wrong .choice-no{background:var(--red)}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.shake{animation:shake .35s ease}
+
+.fb{margin-top:1rem;border-radius:11px;padding:.9rem 1.05rem;border:1px solid var(--line)}
+.fb.ok{background:var(--green-weak);border-color:#b3ddca}
+.fb.no{background:var(--amber-weak);border-color:#e8cfa4}
+.fb.hint{background:var(--blue-weak);border-color:#b8d2e5}
+.fb h3{margin:0 0 .4rem;font-size:1rem}
+.fb.ok h3{color:var(--green-dark)}
+.fb.no h3{color:var(--amber)}
+.fb.hint h3{color:var(--blue)}
+.fb p{margin:.35rem 0}
+.fb .src{margin-top:.6rem;padding-top:.5rem;border-top:1px solid rgba(15,31,25,.12);font-size:.82rem;color:var(--muted)}
+.fb .src b{color:var(--ink);font-weight:700}
+.fb-actions{margin-top:.8rem;display:flex;gap:.6rem;flex-wrap:wrap}
+
+.sum{text-align:center;padding:clamp(.6rem,3vw,1.6rem)}
+.sum h2{font-size:var(--s2);margin:.3rem 0 .2rem}
+.sum .big{font-family:var(--mono);font-size:clamp(2.2rem,7vw,3.6rem);color:var(--green);line-height:1;font-weight:600;margin:.6rem 0 .2rem}
+.sum .big small{font-size:.34em;color:var(--muted);margin-left:.15em}
+.path{text-align:left;max-width:640px;margin:1.1rem auto;background:var(--surface-2);border-radius:11px;padding:.9rem 1.1rem}
+.path h3{margin:0 0 .5rem;font-size:.92rem;color:var(--muted);font-family:var(--mono);letter-spacing:.08em;font-weight:600}
+.path ol{margin:0;padding-left:1.25rem;font-size:.94rem}
+.path ol.correct-path{margin-top:.6rem;padding-left:1.1rem;border-top:1px dashed var(--line-strong);padding-top:.6rem}
+.path li{margin:.25rem 0}
+.path li span{font-family:var(--mono);font-size:.8em;color:var(--green);margin-right:.4rem}
+.path .correct-label{display:block;font-size:.78em;color:var(--green);font-weight:700;margin-bottom:.3rem}
+
+.src-box{margin-top:1.1rem}
+.src-box summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:1rem;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:800;font-size:1rem}
+.src-box summary::-webkit-details-marker{display:none}
+.src-box summary::after{content:"+";color:var(--green);font-size:1.35em;font-weight:700;line-height:1}
+.src-box[open] summary::after{content:"−"}
+.src-body{padding-top:.9rem}
+.src-body h3{font-size:.92rem;margin:1rem 0 .4rem;color:var(--green-dark)}
+.src-body h3:first-child{margin-top:0}
+.src-body ul{margin:0;padding-left:1.15rem;font-size:.9rem;color:var(--muted)}
+.src-body li{margin:.3rem 0}
+.src-body a{color:var(--blue);word-break:break-all}
+.flag{display:inline-block;font-family:var(--mono);font-size:.7rem;padding:.05rem .4rem;border-radius:5px;background:var(--amber-weak);color:var(--amber);border:1px solid #e8cfa4;margin-right:.3rem}
+
+footer{max-width:900px;margin:0 auto;padding:.4rem var(--sp) 2.2rem;color:var(--muted);font-size:.8rem}
+@media(max-width:640px){.start-grid{grid-template-columns:1fr}.ruler-ticks span:nth-child(even){display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media print{body{background:#fff}.hero{background:var(--green-deep)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.no-print{display:none!important}.panel{box-shadow:none}}
+@page{size:A4;margin:16mm}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="eyebrow"><i></i>NCPR 2025 · timeline drill v5</div>
+    <h1>30秒ごとに、<br><em>判断する。</em></h1>
+    <p class="dek">所見は提示される。選ぶのは行動だけ。誤答してもその場で選び直せる。症例は毎回ランダム生成。図の分岐に沿った自然な流れを再現する。<strong>タイムライン演習</strong>や。</p>
+    <div class="ruler" aria-hidden="true">
+      <div class="ruler-ticks"><span>0秒</span><span>30</span><span>60</span><span>90</span><span>120</span><span>150</span><span>180</span></div>
+      <div class="ruler-cap">出生 ───────────────────────────────</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="panel start no-print" id="startPanel" aria-labelledby="startTitle">
+    <div class="start-grid">
+      <div>
+        <h2 id="startTitle">この演習のかまえ</h2>
+        <p>症例は在胎週数と状態の組み合わせをランダムに生成する。毎回ちがう症例が出るで。</p>
+        <p>赤ちゃんの所見はこちらが出す。あんたが選ぶのは「次に何をするか」だけや。間違えてもその場で選び直せる。</p>
+        <div class="start-actions">
+          <button class="btn btn-go" id="startBtn" type="button">ランダムな症例をはじめる</button>
+          <button class="btn btn-quiet" id="fixedBtn" type="button">固定の9例で練習</button>
+        </div>
+      </div>
+      <div class="legend">
+        <b>RULE</b>
+        <ol>
+          <li>所見は選択しない。提示された状態を読む</li>
+          <li>選ぶのは行動のみ</li>
+          <li>間違えてもその場で選び直せる</li>
+          <li>時間は30秒刻みで進む</li>
+          <li>各判断に、図と資料の出典がつく</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel hidden" id="gamePanel" aria-label="NCPR タイムライン演習">
+    <div class="casebar">
+      <div>
+        <div class="case-id" id="caseId">CASE 01</div>
+        <h2 class="case-title" id="caseTitle">—</h2>
+        <div class="ga" id="caseTags"></div>
+      </div>
+      <div class="tag warn" id="stepCount">1 / 5</div>
+    </div>
+
+    <div class="clock">
+      <div class="clock-top">
+        <div>
+          <div class="clock-lab">elapsed since birth</div>
+          <div class="clock-val"><span id="clockNum">0</span><small>秒</small></div>
+        </div>
+        <div class="clock-scene" id="clockScene">出生直後</div>
+      </div>
+      <div class="clock-track" id="clockTrack" aria-hidden="true"></div>
+    </div>
+
+    <div id="stepPanel" aria-live="polite"></div>
+  </section>
+
+  <details class="panel src-box" id="srcBox">
+    <summary>この演習で使った根拠と、使わなかった数値</summary>
+    <div class="src-body">
+      <h3>分岐構造の正本</h3>
+      <ul>
+        <li>2025年版NCPRアルゴリズム図（日本周産期・新生児医学会）— 分岐・心拍の区分・胸骨圧迫1:3・2秒1サイクル・目標SpO₂表・注記(a)(b)(c)・＊印</li>
+        <li>ガイドライン2025概要 — 2025年版の変更点（ブリーフィング、応援要請、＋酸素の並列化、蘇生後のケア、気管挿管の＊、ルーチンケアの「母親の側で」削除）</li>
+        <li>NEWS LETTER Vol.15 — 変更点の解説と注記(c)の改訂理由</li>
+      </ul>
+      <h3>30秒という刻みの根拠</h3>
+      <ul>
+        <li>NCPRアルゴリズムは「30秒ごとに新生児の状態を評価し、その結果に基づいて行動する」とされる（日本産婦人科医会の解説）</li>
+        <li>JRCガイドライン 新生児の蘇生 — 「初期処置終了後、概ね生後30秒後に評価」「有効な人工呼吸開始後、概ね30秒後に評価」「さらに概ね30秒後に評価」</li>
+        <li>NCPR ガイドライン2015概要 — 「2015年版アルゴリズムでも概ね30秒間の処置を実施し、再評価することに変わりはありません」。2025年版概要は「評価・介入項目に変更はない」としている</li>
+      </ul>
+      <h3>週数と早産児の扱い</h3>
+      <ul>
+        <li>ガイドライン2025概要「早産児蘇生のための初期酸素濃度」— 在胎32週未満は30%以上の酸素で開始することが合理的（弱い推奨）。在胎32〜35週未満はエビデンス不十分</li>
+        <li>同 概要 体温維持 — 在胎34週未満ではプラスチックバッグ・ラップ、キャップを推奨</li>
+        <li>同 概要 臍帯管理 — 在胎28週未満・28〜35週未満・35週未満などの区分</li>
+      </ul>
+      <h3>補助的に使った資料</h3>
+      <ul>
+        <li>NCPR講義例文（2020年版テキスト準拠）— 6秒カウント×10で心拍を数える、アドレナリンは3〜5分毎に再投与</li>
+        <li>自治体の新生児蘇生プロトコール — 胸骨圧迫15サイクル（30秒間）、SpO₂プローブは右手首・右手掌、努力呼吸の4症状</li>
+      </ul>
+      <h3><span class="flag">未使用</span>出題していないもの</h3>
+      <ul>
+        <li>アドレナリンの用量・濃度（この演習では「検討する」までを問う）</li>
+        <li>換気回数・吸気圧・PEEPの設定値、酸素流量、CPAP圧</li>
+        <li>人工呼吸開始から評価までの正確な秒数（資料により幅があるため「30秒を目安」として扱う）</li>
+        <li>胸骨圧迫開始後の酸素濃度の増減幅</li>
+      </ul>
+      <h3>注意</h3>
+      <ul>
+        <li>「30秒」は目安。「30秒ごとに次のステップに進むわけではありません」と明記した成書もあるとおり、改善が得られれば早期に次へ進む。</li>
+        <li>各症例の経過は演習用の台本で、患者予測ではない。実際の蘇生では最新の公式手順と施設プロトコルに従ってな。</li>
+      </ul>
+    </div>
+  </details>
+</main>
+
+<footer>学習・復習用の試作やで。個人情報の入力は不要。</footer>
+
+<script>
+/* =========================================================
+   NCPR 2025 timeline drill v5
+   ・症例をランダム生成（図の分岐に沿った自然な流れ）
+   ・選択肢は最大4つ
+   ・誤答はその場で選び直せる
+   ・SpO₂目標表を各場面で確認可能
+   ・症例終了時に正解ルートを表示
+   ========================================================= */
+
+const SRC = {
+  algo: "2025年版NCPRアルゴリズム図",
+  sum: "ガイドライン2025概要",
+  nl: "NEWS LETTER Vol.15",
+  jaog: "日本産婦人科医会 新生児蘇生の解説",
+  jrc: "JRCガイドライン 新生児の蘇生",
+  txt: "NCPR講義例文（2020年版テキスト準拠）"
+};
+
+/* ---------- utils ---------- */
+function randInt(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function shuffle(a){const c=a.slice();for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]];}return c;}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));}
+
+/* ---------- heart rate generators ---------- */
+const HR = {
+  normal: ()=>randInt(120,160),
+  low: ()=>randInt(50,95),
+  veryLow: ()=>randInt(30,55),
+  moderate: ()=>randInt(65,95),
+  recovery: ()=>randInt(100,140),
+  mildLow: ()=>randInt(70,98)
+};
+
+/* ---------- tag builder ---------- */
+function buildTags(weeks, extra=[]){
+  const tags=[...extra];
+  if(weeks<28) tags.unshift("超早産");
+  else if(weeks<34) tags.unshift("早産児");
+  else if(weeks<37) tags.unshift("後期早産");
+  else tags.unshift("正期産");
+  if(weeks<32) tags.push("在胎32週未満");
+  return tags;
+}
+
+/* ---------- path templates ---------- */
+const PATH_TEMPLATES=[
+  {
+    id:"P1",name:"ルーチンケア",minWeeks:37,maxWeeks:41,extraTags:[],
+    titleFindings:["力強い啼泣で生まれた","出生直後から規則的な呼吸","四肢の活動は活発"],
+    path:["出生直後の評価：3項目すべて認めず → ルーチンケア"],
+    steps:[
+      {
+        t:0,scene:"出生直後",hrGen:null,spo2:false,
+        findingsPool:[
+          ["{w}で出生。","啼泣は力強く、四肢を屈曲させてよく動かしている。","呼吸は規則的で、努力呼吸はない。"],
+          ["{w}で出生。","出生直後から力強い啼泣あり。四肢の活動は活発。","呼吸は規則的で努力呼吸を認めない。"],
+          ["{w}で出生。","啼泣は良好。四肢は屈曲して活発に動いている。","呼吸は規則的で、陥没呼吸はない。"]
+        ],
+        prompt:"まず何をする？",
+        options:[
+          {id:"routine",text:"ルーチンケア（保温・気道開通・皮膚乾燥・更なる評価）を行う。"},
+          {id:"initial",text:"蘇生の初期処置（保温・体位保持・気道開通・皮膚乾燥と刺激）を行う。"},
+          {id:"ppv",text:"人工呼吸（a）とSpO₂モニタ装着を開始する。"},
+          {id:"help",text:"応援要請を行いながら、初期処置を開始する。"}
+        ],
+        correct:"routine",
+        why:"早産児・弱い呼吸か啼泣・筋緊張低下の3項目をすべて認めないので、ルーチンケアへ。2025年版では図のルーチンケア枠から「（母親の側で）」が削除され、実施場所は施設判断になった。",
+        src:SRC.algo+"（すべて認めない → ルーチンケア）／"+SRC.sum+" ⅺ",
+        hint:"3項目をすべて認めない場合の矢印はどこを向いている？"
+      }
+    ]
+  },
+
+  {
+    id:"P2",name:"初期処置→蘇生後ケア",minWeeks:37,maxWeeks:41,extraTags:[],
+    titleFindings:["啼泣なし、四肢はやや伸展","呼吸運動はみられない","啼泣なし、筋緊張はやや低下"],
+    path:["出生直後の評価：いずれかを認める → 初期処置","初期処置後：自発呼吸あり・心拍≥100 → 努力呼吸・チアノーゼの評価","努力呼吸・チアノーゼの評価：共になし → 蘇生後のケアと観察"],
+    steps:[
+      {
+        t:0,scene:"出生",hrGen:null,spo2:false,
+        findingsPool:[
+          ["{w}で出生。","啼泣はない。四肢はやや伸展気味で、動きが乏しい。","呼吸運動はみられない。"],
+          ["{w}で出生。","啼泣なし。四肢は弛緩気味で、活動が少ない。","呼吸は浅く断続的。"]
+        ],
+        prompt:"まず何をする？",
+        options:[
+          {id:"initial",text:"蘇生の初期処置（保温・体位保持・気道開通・皮膚乾燥と刺激）を行う。"},
+          {id:"routine",text:"ルーチンケアを行う。"},
+          {id:"comp",text:"ただちに胸骨圧迫を開始する。"},
+          {id:"ppv",text:"初期処置を飛ばして、すぐ人工呼吸を開始する。"}
+        ],
+        correct:"initial",
+        why:"「弱い呼吸か啼泣」と「筋緊張低下」を認めるので初期処置へ。初期処置はおおむね30秒で行い、人工呼吸が必要なら遅くとも生後60秒以内に開始できるようにする。",
+        src:SRC.algo+"（いずれかを認める／出生〜60秒の点線枠）",
+        hint:"3項目のうち2項目を認めている。すべて認めない場合だけがルーチンケアやで。"
+      },
+      {
+        t:30,scene:"初期処置のあと",hrGen:HR.normal,spo2:false,
+        findingsPool:[
+          ["保温・体位保持・気道開通・皮膚乾燥と刺激を行った。","自発呼吸が出現し、啼泣あり。四肢の動きも良好。"],
+          ["初期処置後、自発呼吸が出現。啼泣は力強い。","四肢は屈曲して活発に動いている。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"effort",text:"努力呼吸とチアノーゼ（酸素化不良）を評価する。"},
+          {id:"ppv",text:"人工呼吸（a）を開始する。"},
+          {id:"comp",text:"胸骨圧迫を開始する。"},
+          {id:"post",text:"蘇生後のケアと観察へ進む。"}
+        ],
+        correct:"effort",
+        why:"自発呼吸あり、かつ心拍100/分以上なので、安定化の流れへ。次は努力呼吸とチアノーゼ（酸素化不良）の評価や。",
+        src:SRC.algo+"（呼吸・心拍 → 自発呼吸あり かつ 心拍100/分以上）",
+        hint:"自発呼吸あり かつ 心拍100/分以上の矢印はどこを向いている？"
+      },
+      {
+        t:30,scene:"努力呼吸・チアノーゼの評価",hrGen:HR.normal,spo2:true,
+        findingsPool:[
+          ["努力呼吸（鼻翼呼吸・呻吟・陥没呼吸・多呼吸）はいずれもなし。","口唇・体幹にチアノーゼを認めない。"],
+          ["鼻翼呼吸なし、呻吟なし、陥没呼吸なし、多呼吸なし。","全身にチアノーゼを認めない。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"post",text:"蘇生後のケアと観察（呼吸・心拍・SpO₂・体温）へ進む。"},
+          {id:"cpap",text:"SpO₂モニタを装着し、必要時CPAPまたは酸素投与を行う。"},
+          {id:"ppv",text:"人工呼吸（a）を開始する。"},
+          {id:"routine",text:"ルーチンケアへ戻る。"}
+        ],
+        correct:"post",
+        why:"努力呼吸とチアノーゼが共になしなので、蘇生後のケアと観察へ。2025年版でこの枠には呼吸・心拍・SpO₂・体温が明記された。",
+        src:SRC.algo+"（共になし → 蘇生後のケアと観察）／"+SRC.sum+" ⅷ",
+        hint:"努力呼吸とチアノーゼが「共になし」の矢印はどこへ向いている？"
+      }
+    ]
+  },
+
+  {
+    id:"P3",name:"早産児→人工呼吸→回復",minWeeks:28,maxWeeks:33,extraTags:[],
+    titleFindings:["啼泣なく、筋緊張は高度に低下","呼吸運動はみられない","羊水で皮膚が濡れたまま"],
+    path:["出生直後の評価：いずれかを認める → 初期処置（早産児向け保温）","初期処置後：自発呼吸なし・心拍<100 → 人工呼吸（30%以上の酸素で開始）","人工呼吸30秒後：心拍≥100 → 呼吸・心拍の評価へ戻る"],
+    steps:[
+      {
+        t:0,scene:"出生",hrGen:null,spo2:false,
+        findingsPool:[
+          ["{w}で出生。","啼泣はない。筋緊張は高度に低下している。","皮膚は羊水で濡れたまま。"],
+          ["{w}で出生。","啼泣なし。四肢は完全に弛緩。","呼吸運動はみられない。"]
+        ],
+        prompt:"まず何をする？",
+        options:[
+          {id:"initial",text:"初期処置を行う。あわせて早産児向けの保温（ラップ・キャップ）を準備する。"},
+          {id:"routine",text:"ルーチンケアを行う。"},
+          {id:"ppv",text:"初期処置を飛ばして、すぐ人工呼吸を開始する。"},
+          {id:"cord",text:"臍帯管理を優先し、初期処置は後回しにする。"}
+        ],
+        correct:"initial",
+        why:"早産児であること自体が3項目のひとつ。さらに啼泣なし・筋緊張低下もあるので初期処置へ。在胎34週未満では、プラスチックバッグやラップ、キャップでの保温が推奨されている。",
+        src:SRC.algo+"（いずれかを認める）／"+SRC.sum+" 2.体温維持",
+        hint:"早産児は3項目のひとつや。すべて認めない場合だけがルーチンケアやで。"
+      },
+      {
+        t:30,scene:"初期処置のあと",hrGen:HR.low,spo2:false,
+        findingsPool:[
+          ["保温（ラップ・キャップ）と初期処置を行った。","自発呼吸は依然みられない。","あえぎ呼吸は認めない。"],
+          ["初期処置後、自発呼吸は出現せず。","呼吸運動はみられない。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"ppv",text:"人工呼吸（a）を開始し、SpO₂モニタを装着。ECGモニタ装着を検討する。"},
+          {id:"cpap",text:"SpO₂モニタを装着し、必要時CPAPまたは酸素投与を行う。"},
+          {id:"comp",text:"胸骨圧迫を開始する。"},
+          {id:"wait",text:"もう30秒、様子をみる。"}
+        ],
+        correct:"ppv",
+        why:"自発呼吸なし、あるいは心拍100/分未満は人工呼吸へ。あえぎ呼吸は自発呼吸なしと同じ扱いや。",
+        src:SRC.algo+"（自発呼吸なし あるいは 心拍100/分未満 → 人工呼吸(a)）",
+        hint:"自発呼吸なしの矢印はどこを向いている？CPAPは自発呼吸ありの流れやで。"
+      },
+      {
+        t:30,scene:"人工呼吸の開始時",hrGen:null,spo2:true,
+        findingsPool:[
+          ["{w}で出生。人工呼吸を始めるところ。","SpO₂モニタのプローブは右手首に装着した。"]
+        ],
+        prompt:"開始時の酸素濃度はどうする？",
+        options:[
+          {id:"o2_30",text:"30%以上の酸素で開始する。"},
+          {id:"o2_21",text:"空気（21%）で開始する。"},
+          {id:"o2_100",text:"100%酸素で開始する。"},
+          {id:"o2_cpap",text:"CPAPを先に開始し、酸素は後で考える。"}
+        ],
+        correct:"o2_30",
+        why:"在胎32週未満で出生した新生児には、30%以上の酸素で蘇生を開始することが合理的とされる（弱い推奨）。JRCガイドライン2025もこの推奨を支持している。在胎32〜35週未満はエビデンス不十分とされている点にも注意。",
+        src:SRC.sum+" 10.早産児蘇生のための初期酸素濃度",
+        hint:"在胎32週未満の初期酸素濃度について、ガイドライン2025概要はどう言っている？"
+      },
+      {
+        t:60,scene:"人工呼吸30秒後の評価",hrGen:HR.recovery,spo2:true,
+        findingsPool:[
+          ["有効な人工呼吸を30秒間行った。胸郭の上昇は確認できている。","自発呼吸が出現し、啼泣あり。"],
+          ["人工呼吸30秒後、胸郭は規則的に上昇。","自発呼吸が出現し、啼泣を認める。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"back",text:"呼吸・心拍の評価へ戻る。"},
+          {id:"comp",text:"胸骨圧迫を開始する。"},
+          {id:"adr",text:"アドレナリン投与を検討する。"},
+          {id:"post",text:"蘇生後のケアと観察へ進む。"}
+        ],
+        correct:"back",
+        why:"人工呼吸後の心拍が100/分以上なので、呼吸・心拍の評価へ戻る。胸骨圧迫にもアドレナリンにも進まへん。",
+        src:SRC.algo+"（人工呼吸後の心拍 100/分以上 → 呼吸・心拍へ戻る）",
+        hint:"人工呼吸後の心拍100/分以上の矢印はどこを向いている？"
+      }
+    ]
+  },
+
+  {
+    id:"P4",name:"超早産→胸骨圧迫→アドレナリン→回復",minWeeks:24,maxWeeks:28,extraTags:[],
+    titleFindings:["啼泣なし、筋緊張なし","呼吸運動はみられない","皮膚は薄く透けるように見える"],
+    path:["出生直後の評価：いずれかを認める → 初期処置（超早産・強化保温）","初期処置後：自発呼吸なし・心拍<100 → 人工呼吸（30%以上の酸素）","人工呼吸30秒後：心拍<60 → 換気確認・気管挿管検討のうえ胸骨圧迫","胸骨圧迫30秒後：心拍<60 → アドレナリン投与を検討","アドレナリン後：心拍≥60 → 胸骨圧迫中止・人工呼吸へ戻る"],
+    steps:[
+      {
+        t:0,scene:"出生",hrGen:null,spo2:false,
+        findingsPool:[
+          ["{w}で出生。","啼泣はない。四肢は完全に弛緩している。","呼吸運動はみられない。"],
+          ["{w}で出生。","超早産児。啼泣なし、四肢は軟らかく弛緩。","自発呼吸はみられない。"]
+        ],
+        prompt:"まず何をする？",
+        options:[
+          {id:"initial",text:"初期処置を行う。ラップとキャップで保温を強化する。"},
+          {id:"routine",text:"ルーチンケアを行う。"},
+          {id:"comp",text:"ただちに胸骨圧迫を開始する。"},
+          {id:"cord",text:"臍帯管理を優先し、初期処置は後回しにする。"}
+        ],
+        correct:"initial",
+        why:"3項目すべてを認めるので初期処置へ。超早産では保温が特に重要で、在胎34週未満にはプラスチックバッグやラップ、キャップが推奨される。",
+        src:SRC.algo+"（いずれかを認める）／"+SRC.sum+" 2.体温維持",
+        hint:"超早産・啼泣なし・筋緊張なし。3項目すべて認めているで。"
+      },
+      {
+        t:30,scene:"初期処置のあと",hrGen:HR.veryLow,spo2:false,
+        findingsPool:[
+          ["初期処置と保温を行った。","自発呼吸はみられない。","心拍は触知しにくく、聴診でも弱い。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"ppv",text:"人工呼吸（a）を30%以上の酸素で開始する。"},
+          {id:"cpap",text:"CPAPまたは酸素投与のみで様子をみる。"},
+          {id:"comp",text:"人工呼吸をせず、胸骨圧迫だけを開始する。"},
+          {id:"adr",text:"アドレナリン投与を検討する。"}
+        ],
+        correct:"ppv",
+        why:"自発呼吸なし・心拍100/分未満なので人工呼吸へ。在胎32週未満なので30%以上の酸素で開始するのが合理的とされる。人工呼吸を飛ばして胸骨圧迫に進むのはあかん。",
+        src:SRC.algo+"／"+SRC.sum+" 10.初期酸素濃度",
+        hint:"自発呼吸なしの矢印はどこを向いている？CPAPは自発呼吸ありの流れやで。"
+      },
+      {
+        t:60,scene:"人工呼吸30秒後の評価",hrGen:HR.veryLow,spo2:true,
+        findingsPool:[
+          ["有効な人工呼吸を30秒間行った。胸郭の上昇は確認できている。","自発呼吸は依然みられない。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"comp",text:"換気が適切か必ず確認し、気管挿管を検討したうえで、人工呼吸＋酸素と胸骨圧迫（1:3）へ進む。"},
+          {id:"adr",text:"ただちにアドレナリン投与を検討する。"},
+          {id:"wait",text:"もう30秒、人工呼吸だけを続ける。"},
+          {id:"ppv",text:"人工呼吸の方法を変えて、もう一度30秒行う。"}
+        ],
+        correct:"comp",
+        why:"人工呼吸を30秒以上行っても心拍60/分未満なので胸骨圧迫へ。ただし図の注記(b)のとおり、胸骨圧迫の前に有効な換気の確保を確認し、気管挿管を検討する。挿管前に声門上気道デバイスを検討してもよい。施行は注記(c)のとおり2秒間を1サイクル。",
+        src:SRC.algo+" 注記(b)(c)／"+SRC.nl+" ⅸ",
+        hint:"心拍60/分未満の矢印はどこを向いている？注記(b)の「前に」を見落とさんといてな。"
+      },
+      {
+        t:90,scene:"胸骨圧迫30秒後の評価",hrGen:HR.veryLow,spo2:true,
+        findingsPool:[
+          ["人工呼吸＋酸素と胸骨圧迫（1:3）を15サイクル、およそ30秒間行った。","心拍の評価中も人工呼吸は継続している。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"adr",text:"アドレナリン投与を検討する。"},
+          {id:"back",text:"胸骨圧迫を中止して人工呼吸のみに戻る。"},
+          {id:"post",text:"蘇生後のケアと観察へ進む。"},
+          {id:"cause",text:"原因検索と生理食塩水投与を検討する。"}
+        ],
+        correct:"adr",
+        why:"胸骨圧迫を行っても心拍60/分未満が続くので、アドレナリン投与の検討へ。2025年版の図には用量・間隔の記載がないため、そこはこの演習では問わへん。",
+        src:SRC.algo+"（胸骨圧迫後の心拍 60/分未満 → アドレナリン投与を検討）",
+        hint:"胸骨圧迫後の心拍60/分未満の矢印はどこを向いている？"
+      },
+      {
+        t:120,scene:"アドレナリン投与後の評価",hrGen:HR.moderate,spo2:true,
+        findingsPool:[
+          ["アドレナリン投与を検討し、人工呼吸＋酸素と胸骨圧迫を継続した。","およそ30秒後の評価。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"back",text:"胸骨圧迫を中止し、人工呼吸へ戻る。"},
+          {id:"cont",text:"心拍60/分未満になるまで胸骨圧迫を続ける。"},
+          {id:"cause",text:"原因検索と生理食塩水投与を検討する。"},
+          {id:"adr",text:"アドレナリンを追加投与する。"}
+        ],
+        correct:"back",
+        why:"心拍60/分以上に回復したので、人工呼吸へ戻る。図の最下段の原因検索・生理食塩水は、心拍60/分未満が続く場合の検討項目や。",
+        src:SRC.algo+"（アドレナリン後の心拍 60/分以上 → 人工呼吸へ／最下段の検討枠）",
+        hint:"心拍60/分以上の矢印はどこを向いている？"
+      }
+    ]
+  },
+
+  {
+    id:"P5",name:"後期早産→CPAP→継続",minWeeks:34,maxWeeks:36,extraTags:[],
+    titleFindings:["啼泣は弱く、四肢は動かす","呼吸は浅く断続的","鼻翼呼吸と陥没呼吸を認める"],
+    path:["出生直後の評価：いずれかを認める → 初期処置","初期処置後：自発呼吸あり・心拍≥100・努力呼吸あり → SpO₂モニタ／CPAPまたは酸素","CPAPまたは酸素30秒後：改善あり → 継続"],
+    steps:[
+      {
+        t:0,scene:"出生",hrGen:null,spo2:false,
+        findingsPool:[
+          ["{w}で出生。","啼泣は弱い。四肢は屈曲して動かしている。","呼吸は浅く断続的で浅い。"]
+        ],
+        prompt:"まず何をする？",
+        options:[
+          {id:"initial",text:"初期処置（保温・体位保持・気道開通・皮膚乾燥と刺激）を行う。"},
+          {id:"routine",text:"ルーチンケアを行う。"},
+          {id:"ppv",text:"初期処置をせず人工呼吸を開始する。"},
+          {id:"comp",text:"胸骨圧迫を開始する。"}
+        ],
+        correct:"initial",
+        why:"「弱い呼吸か啼泣」を認めるので初期処置へ。在胎36週6日は後期早産で、「早産児」の項目にも該当する。",
+        src:SRC.algo+"（いずれかを認める）",
+        hint:"啼泣が弱い。これは「弱い呼吸か啼泣」に該当するで。"
+      },
+      {
+        t:30,scene:"初期処置のあと",hrGen:HR.normal,spo2:true,
+        findingsPool:[
+          ["初期処置を行った。","自発呼吸はある。","鼻翼呼吸と陥没呼吸を認める。口唇と体幹にチアノーゼがある。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"cpap",text:"SpO₂モニタを装着し、必要時CPAPまたは酸素投与を行う。"},
+          {id:"ppv",text:"人工呼吸（a）を開始する。"},
+          {id:"post",text:"蘇生後のケアと観察へ進む。"},
+          {id:"comp",text:"胸骨圧迫を開始する。"}
+        ],
+        correct:"cpap",
+        why:"自発呼吸あり・心拍100/分以上で、努力呼吸とチアノーゼのどちらかがあるので、SpO₂モニタ装着と必要時CPAPまたは酸素投与へ。",
+        src:SRC.algo+"（努力呼吸・チアノーゼ どちらかあり → SpO₂モニタ装着／必要時CPAPまたは酸素）",
+        hint:"自発呼吸あり かつ 心拍100/分以上で、努力呼吸がある場合の矢印はどこを向いている？"
+      },
+      {
+        t:60,scene:"CPAPまたは酸素投与の30秒後",hrGen:HR.normal,spo2:true,
+        findingsPool:[
+          ["SpO₂モニタを装着し、CPAPまたは酸素投与を30秒間行った。","努力呼吸は残るが軽減している。","酸素化は改善傾向。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"cont",text:"SpO₂モニタ装着／必要時CPAPまたは酸素投与の枠に戻り、継続する。"},
+          {id:"ppv",text:"人工呼吸（a）を検討する。"},
+          {id:"post",text:"蘇生後のケアと観察へ進む。"},
+          {id:"stop",text:"CPAPを中止して、空気呼吸に戻す。"}
+        ],
+        correct:"cont",
+        why:"改善ありなので、CPAPまたは酸素投与の枠へ戻る。2015年版では「開始後30秒で人工呼吸へ」だったが、現行は改善傾向なら継続して繰り返し評価する形になっている。",
+        src:SRC.algo+"（改善あり → SpO₂モニタ装着／必要時CPAPまたは酸素へ）／"+SRC.jrc,
+        hint:"「改善あり」の矢印はどこを向いている？"
+      }
+    ]
+  },
+
+  {
+    id:"P6",name:"胎便性羊水→胸骨圧迫→回復",minWeeks:38,maxWeeks:41,extraTags:["胎便性羊水"],
+    titleFindings:["羊水は胎便混濁","啼泣なし、筋緊張は低下","呼吸運動はみられない"],
+    path:["出生直後の評価：いずれかを認める → 初期処置（胎便除去含む）","初期処置後：自発呼吸なし・心拍<100 → 人工呼吸","人工呼吸30秒後：心拍<60 → 換気確認・気管挿管検討のうえ胸骨圧迫","胸骨圧迫30秒後：心拍≥60 → 胸骨圧迫中止・人工呼吸へ戻る"],
+    steps:[
+      {
+        t:0,scene:"出生",hrGen:null,spo2:false,
+        findingsPool:[
+          ["{w}で出生。羊水は胎便で混濁している。","啼泣はない。筋緊張は低下している。","呼吸運動はみられない。"]
+        ],
+        prompt:"まず何をする？",
+        options:[
+          {id:"initial",text:"初期処置を行う。気道開通に胎便除去を含める。"},
+          {id:"routine",text:"ルーチンケアを行う。"},
+          {id:"comp",text:"ただちに胸骨圧迫を開始する。"},
+          {id:"suction",text:"気道吸引だけを先行して行う。"}
+        ],
+        correct:"initial",
+        why:"弱い呼吸か啼泣と筋緊張低下を認めるので初期処置へ。図の初期処置枠には「気道開通（胎便除去を含む）」が明記されている。",
+        src:SRC.algo+"（初期処置：保温、体位保持、気道開通（胎便除去を含む）、皮膚乾燥と刺激）",
+        hint:"胎便混濁でも、まずは初期処置の枠に入る。気道開通に胎便除去を含めるのがポイントやで。"
+      },
+      {
+        t:30,scene:"初期処置のあと",hrGen:HR.low,spo2:false,
+        findingsPool:[
+          ["初期処置と気道開通を行った。","自発呼吸はみられない。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"ppv",text:"人工呼吸（a）を開始し、SpO₂モニタ装着、ECGモニタ装着を検討する。"},
+          {id:"cpap",text:"CPAPまたは酸素投与で様子をみる。"},
+          {id:"comp",text:"胸骨圧迫を開始する。"},
+          {id:"suction",text:"再度気道吸引を行う。"}
+        ],
+        correct:"ppv",
+        why:"自発呼吸なしなので人工呼吸へ。図の人工呼吸枠にはSpO₂モニタ装着とECGモニタ装着の検討が並んでいる。",
+        src:SRC.algo+"（人工呼吸(a)／SpO₂モニタ装着／ECGモニタ装着を検討）",
+        hint:"自発呼吸なしの矢印はどこを向いている？"
+      },
+      {
+        t:60,scene:"人工呼吸30秒後の評価",hrGen:HR.veryLow,spo2:true,
+        findingsPool:[
+          ["有効な人工呼吸を30秒間行った。胸郭の上昇は確認できている。","自発呼吸はみられない。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"comp",text:"換気が適切か確認し、気管挿管を検討したうえで胸骨圧迫へ進む。"},
+          {id:"adr",text:"アドレナリン投与を検討する。"},
+          {id:"wait",text:"もう30秒、人工呼吸だけを続ける。"},
+          {id:"ppv",text:"人工呼吸の方法を変えて、もう一度30秒行う。"}
+        ],
+        correct:"comp",
+        why:"心拍60/分未満が続くので胸骨圧迫へ。注記(b)のとおり、まず有効な換気の確保を確認し、気管挿管を検討する。",
+        src:SRC.algo+" 注記(b)／"+SRC.nl+" ⅸb",
+        hint:"心拍60/分未満の矢印はどこを向いている？注記(b)の「前に」を見落とさんといてな。"
+      },
+      {
+        t:90,scene:"胸骨圧迫30秒後の評価",hrGen:HR.moderate,spo2:true,
+        findingsPool:[
+          ["人工呼吸＋酸素と胸骨圧迫（1:3）を15サイクル、およそ30秒間行った。","心拍の評価中も人工呼吸は継続している。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"back",text:"胸骨圧迫を中止し、人工呼吸へ戻る。"},
+          {id:"adr",text:"アドレナリン投与を検討する。"},
+          {id:"cause",text:"原因検索と生理食塩水投与を検討する。"},
+          {id:"comp",text:"胸骨圧迫を継続し、もう30秒後に再評価する。"}
+        ],
+        correct:"back",
+        why:"心拍60/分以上に回復したので人工呼吸へ戻る。60/分未満が続く場合に初めてアドレナリンや原因検索の検討になる。",
+        src:SRC.algo+"（胸骨圧迫後の心拍 60/分以上 → 人工呼吸へ）",
+        hint:"心拍60/分以上の矢印はどこを向いている？"
+      }
+    ]
+  },
+
+  {
+    id:"P7",name:"早産児→CPAP→人工呼吸検討",minWeeks:30,maxWeeks:33,extraTags:[],
+    titleFindings:["啼泣は弱く、四肢は動かす","呼吸は浅く断続的","陥没呼吸とチアノーゼあり"],
+    path:["出生直後の評価：いずれかを認める → 初期処置","初期処置後：自発呼吸あり・心拍≥100・努力呼吸あり → SpO₂モニタ／CPAPまたは酸素","CPAPまたは酸素30秒後：改善なし・努力呼吸と酸素化不良が続く → 原因検索・人工呼吸を検討"],
+    steps:[
+      {
+        t:0,scene:"出生",hrGen:null,spo2:false,
+        findingsPool:[
+          ["{w}で出生。","啼泣は弱い。四肢は動かしている。","呼吸は浅く断続的。"]
+        ],
+        prompt:"まず何をする？",
+        options:[
+          {id:"initial",text:"初期処置（保温・体位保持・気道開通・皮膚乾燥と刺激）を行う。"},
+          {id:"routine",text:"ルーチンケアを行う。"},
+          {id:"ppv",text:"人工呼吸（a）を開始する。"},
+          {id:"comp",text:"胸骨圧迫を開始する。"}
+        ],
+        correct:"initial",
+        why:"早産児であり、啼泣も弱い。2項目を認めるので初期処置へ。",
+        src:SRC.algo+"（いずれかを認める）",
+        hint:"早産児＋弱い啼泣。2項目認めているで。"
+      },
+      {
+        t:30,scene:"初期処置のあと",hrGen:HR.normal,spo2:true,
+        findingsPool:[
+          ["初期処置を行った。","自発呼吸はある。","陥没呼吸を認める。口唇と体幹にチアノーゼがある。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"cpap",text:"SpO₂モニタを装着し、必要時CPAPまたは酸素投与を行う。"},
+          {id:"ppv",text:"人工呼吸（a）を開始する。"},
+          {id:"post",text:"蘇生後のケアと観察へ進む。"},
+          {id:"comp",text:"胸骨圧迫を開始する。"}
+        ],
+        correct:"cpap",
+        why:"自発呼吸あり・心拍100/分以上で、努力呼吸があるのでCPAPまたは酸素投与へ。",
+        src:SRC.algo+"（どちらかあり → SpO₂モニタ装着／必要時CPAPまたは酸素）",
+        hint:"自発呼吸あり かつ 心拍100/分以上で、努力呼吸がある場合の矢印はどこを向いている？"
+      },
+      {
+        t:60,scene:"CPAPまたは酸素投与の30秒後",hrGen:HR.normal,spo2:true,
+        findingsPool:[
+          ["CPAPまたは酸素投与を30秒間行った。","陥没呼吸は軽快しない。","酸素化も改善しない。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"ppv",text:"原因検索を行いながら、人工呼吸を検討する。"},
+          {id:"chd",text:"チアノーゼ性心疾患を鑑別する。"},
+          {id:"post",text:"蘇生後のケアと観察へ進む。"},
+          {id:"comp",text:"胸骨圧迫を開始する。"}
+        ],
+        correct:"ppv",
+        why:"改善なしで、努力呼吸と酸素化不良が共に続く場合は、原因検索を行いながら人工呼吸を検討する。チアノーゼ性心疾患の鑑別は、酸素化不良のみが続く場合の項目や。",
+        src:SRC.algo+"（改善なし → 原因検索を行いながら／努力呼吸と酸素化不良が共に続く場合は人工呼吸を検討）",
+        hint:"「改善なし」の矢印の先にある黄色枠を読むと、努力呼吸と酸素化不良が共に続く場合はどう書いてある？"
+      }
+    ]
+  },
+
+  {
+    id:"P8",name:"正期産→心疾患鑑別",minWeeks:37,maxWeeks:41,extraTags:[],
+    titleFindings:["啼泣は弱いが、努力呼吸はない","口唇と体幹にチアノーゼ","呼吸は浅い"],
+    path:["出生直後の評価：いずれかを認める → 初期処置","初期処置後：自発呼吸あり・心拍≥100・チアノーゼあり → SpO₂モニタ／CPAPまたは酸素","CPAPまたは酸素30秒後：改善なし・酸素化不良のみ続く → チアノーゼ性心疾患を鑑別"],
+    steps:[
+      {
+        t:0,scene:"出生",hrGen:null,spo2:false,
+        findingsPool:[
+          ["{w}で出生。","啼泣は弱い。四肢は屈曲して動いている。","呼吸は浅い。"]
+        ],
+        prompt:"まず何をする？",
+        options:[
+          {id:"initial",text:"初期処置（保温・体位保持・気道開通・皮膚乾燥と刺激）を行う。"},
+          {id:"routine",text:"ルーチンケアを行う。"},
+          {id:"ppv",text:"人工呼吸（a）を開始する。"},
+          {id:"comp",text:"胸骨圧迫を開始する。"}
+        ],
+        correct:"initial",
+        why:"在胎37週3日は正期産やが、「弱い呼吸か啼泣」を認めるので初期処置へ。早産児かどうかだけで判断したらあかん。",
+        src:SRC.algo+"（いずれかを認める）",
+        hint:"正期産でも「弱い呼吸か啼泣」を認めたら初期処置やで。"
+      },
+      {
+        t:30,scene:"初期処置のあと",hrGen:HR.normal,spo2:true,
+        findingsPool:[
+          ["初期処置を行った。","自発呼吸はある。","努力呼吸は認めない。口唇と体幹にチアノーゼがある。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"cpap",text:"SpO₂モニタを装着し、必要時CPAPまたは酸素投与を行う。"},
+          {id:"ppv",text:"人工呼吸（a）を開始する。"},
+          {id:"post",text:"蘇生後のケアと観察へ進む。"},
+          {id:"comp",text:"胸骨圧迫を開始する。"}
+        ],
+        correct:"cpap",
+        why:"自発呼吸あり・心拍100/分以上で、チアノーゼ（酸素化不良）があるのでCPAPまたは酸素投与へ。",
+        src:SRC.algo+"（どちらかあり → SpO₂モニタ装着／必要時CPAPまたは酸素）",
+        hint:"自発呼吸あり かつ 心拍100/分以上で、チアノーゼがある場合の矢印はどこを向いている？"
+      },
+      {
+        t:60,scene:"CPAPまたは酸素投与の30秒後",hrGen:HR.normal,spo2:true,
+        findingsPool:[
+          ["CPAPまたは酸素投与を30秒間行った。","努力呼吸はない。","酸素化不良のみが続いている。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"chd",text:"原因検索を行い、チアノーゼ性心疾患を鑑別する。"},
+          {id:"ppv",text:"ただちに人工呼吸（a）を開始する。"},
+          {id:"routine",text:"CPAPを中止してルーチンケアに戻る。"},
+          {id:"post",text:"蘇生後のケアと観察へ進む。"}
+        ],
+        correct:"chd",
+        why:"酸素化不良のみが続く場合は、チアノーゼ性心疾患を鑑別する。努力呼吸が伴う場合とは分岐がちがうねん。",
+        src:SRC.algo+"（改善なし → 酸素化不良のみ続く場合はチアノーゼ性心疾患を鑑別）",
+        hint:"「改善なし」の矢印の先にある黄色枠を読むと、酸素化不良のみ続く場合はどう書いてある？"
+      }
+    ]
+  },
+
+  {
+    id:"P9",name:"早産児+胎便→換気修正→回復",minWeeks:32,maxWeeks:36,extraTags:["胎便性羊水"],
+    titleFindings:["啼泣なし、筋緊張低下、羊水混濁","呼吸運動はみられない","胎便で羊水混濁"],
+    path:["出生直後の評価：いずれかを認める → 初期処置（胎便除去・早産児保温）","初期処置後：自発呼吸なし・心拍<100 → 人工呼吸","人工呼吸30秒後：心拍60〜100未満 → 人工呼吸へ戻る（換気修正）","再評価：心拍≥100・自発呼吸あり → 呼吸・心拍の評価へ戻る"],
+    steps:[
+      {
+        t:0,scene:"出生",hrGen:null,spo2:false,
+        findingsPool:[
+          ["{w}で出生。羊水は胎便で混濁している。","啼泣はない。筋緊張は低下している。","呼吸運動はみられない。"]
+        ],
+        prompt:"まず何をする？",
+        options:[
+          {id:"initial",text:"初期処置を行う。気道開通に胎便除去を含め、早産児向け保温も行う。"},
+          {id:"routine",text:"ルーチンケアを行う。"},
+          {id:"ppv",text:"初期処置を飛ばして、すぐ人工呼吸を開始する。"},
+          {id:"suction",text:"気道吸引だけを先行して行う。"}
+        ],
+        correct:"initial",
+        why:"早産児・啼泣なし・筋緊張低下の3項目を認めるので初期処置へ。胎便除去と早産児向け保温を含める。",
+        src:SRC.algo+"（いずれかを認める）／"+SRC.sum+" 2.体温維持",
+        hint:"3項目すべて認めているで。胎便除去も初期処置の枠に含まれる。"
+      },
+      {
+        t:30,scene:"初期処置のあと",hrGen:HR.mildLow,spo2:false,
+        findingsPool:[
+          ["初期処置（胎便除去・保温）を行った。","自発呼吸はみられない。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"ppv",text:"人工呼吸（a）を開始し、SpO₂モニタを装着。ECGモニタ装着を検討する。"},
+          {id:"cpap",text:"CPAPまたは酸素投与で様子をみる。"},
+          {id:"comp",text:"胸骨圧迫を開始する。"},
+          {id:"suction",text:"再度気道吸引を行う。"}
+        ],
+        correct:"ppv",
+        why:"自発呼吸なし・心拍100/分未満なので人工呼吸へ。",
+        src:SRC.algo+"（自発呼吸なし あるいは 心拍100/分未満 → 人工呼吸(a)）",
+        hint:"自発呼吸なしの矢印はどこを向いている？"
+      },
+      {
+        t:60,scene:"人工呼吸30秒後の評価",hrGen:HR.moderate,spo2:true,
+        findingsPool:[
+          ["有効な人工呼吸を30秒間行った。胸郭の上昇は確認できている。","自発呼吸は依然みられない。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"ppv",text:"人工呼吸（a）の枠へ戻り、換気の修正を行う。"},
+          {id:"comp",text:"胸骨圧迫を開始する。"},
+          {id:"adr",text:"アドレナリン投与を検討する。"},
+          {id:"wait",text:"もう30秒、現状のまま人工呼吸を続ける。"}
+        ],
+        correct:"ppv",
+        why:"人工呼吸後の心拍が60〜100/分未満なので、人工呼吸(a)の枠へ戻る。注記(b)のとおり、胸骨圧迫の前に有効な換気の確保に努める。",
+        src:SRC.algo+"（人工呼吸後の心拍 60〜100/分未満 → 人工呼吸(a)へ）／注記(b)",
+        hint:"心拍60〜100/分未満の矢印はどこを向いている？60/分未満ではないことを確認しな。"
+      },
+      {
+        t:90,scene:"換気修正後の再評価",hrGen:HR.recovery,spo2:true,
+        findingsPool:[
+          ["換気の修正を行い、さらに30秒間人工呼吸を継続した。","自発呼吸が出現し、啼泣あり。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"back",text:"呼吸・心拍の評価へ戻る。"},
+          {id:"post",text:"蘇生後のケアと観察へ進む。"},
+          {id:"comp",text:"胸骨圧迫を開始する。"},
+          {id:"cpap",text:"SpO₂モニタを装着し、CPAPまたは酸素投与を行う。"}
+        ],
+        correct:"back",
+        why:"心拍100/分以上に回復し、自発呼吸も出現したので、呼吸・心拍の評価へ戻る。",
+        src:SRC.algo+"（人工呼吸後の心拍 100/分以上 → 呼吸・心拍へ戻る）",
+        hint:"心拍100/分以上の矢印はどこを向いている？"
+      }
+    ]
+  },
+
+  {
+    id:"P10",name:"初期処置→人工呼吸→換気修正→回復",minWeeks:32,maxWeeks:38,extraTags:[],
+    titleFindings:["啼泣なし、筋緊張はやや低下","呼吸運動はみられない","羊水で皮膚が濡れている"],
+    path:["出生直後の評価：いずれかを認める → 初期処置","初期処置後：自発呼吸なし・心拍<100 → 人工呼吸","人工呼吸30秒後：心拍60〜100未満 → 人工呼吸へ戻る（換気修正）","再評価：心拍≥100・自発呼吸あり → 呼吸・心拍の評価へ戻る"],
+    steps:[
+      {
+        t:0,scene:"出生",hrGen:null,spo2:false,
+        findingsPool:[
+          ["{w}で出生。","啼泣はない。筋緊張はやや低下している。","呼吸運動はみられない。"],
+          ["{w}で出生。","啼泣なし。四肢は弛緩気味。","皮膚は羊水で濡れている。"]
+        ],
+        prompt:"まず何をする？",
+        options:[
+          {id:"initial",text:"初期処置（保温・体位保持・気道開通・皮膚乾燥と刺激）を行う。"},
+          {id:"routine",text:"ルーチンケアを行う。"},
+          {id:"ppv",text:"初期処置を飛ばして、すぐ人工呼吸を開始する。"},
+          {id:"comp",text:"胸骨圧迫を開始する。"}
+        ],
+        correct:"initial",
+        why:"「弱い呼吸か啼泣」と「筋緊張低下」を認めるので初期処置へ。",
+        src:SRC.algo+"（いずれかを認める）",
+        hint:"啼泣なし・筋緊張低下。2項目認めているで。"
+      },
+      {
+        t:30,scene:"初期処置のあと",hrGen:HR.low,spo2:false,
+        findingsPool:[
+          ["初期処置を行った。","自発呼吸はみられない。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"ppv",text:"人工呼吸（a）を開始し、SpO₂モニタを装着。ECGモニタ装着を検討する。"},
+          {id:"cpap",text:"CPAPまたは酸素投与で様子をみる。"},
+          {id:"comp",text:"胸骨圧迫を開始する。"},
+          {id:"wait",text:"もう30秒、様子をみる。"}
+        ],
+        correct:"ppv",
+        why:"自発呼吸なし・心拍100/分未満なので人工呼吸へ。",
+        src:SRC.algo+"（自発呼吸なし あるいは 心拍100/分未満 → 人工呼吸(a)）",
+        hint:"自発呼吸なしの矢印はどこを向いている？"
+      },
+      {
+        t:60,scene:"人工呼吸30秒後の評価",hrGen:HR.moderate,spo2:true,
+        findingsPool:[
+          ["有効な人工呼吸を30秒間行った。胸郭の上昇は確認できている。","自発呼吸は依然みられない。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"ppv",text:"人工呼吸（a）の枠へ戻り、換気の修正を行う。"},
+          {id:"comp",text:"胸骨圧迫を開始する。"},
+          {id:"adr",text:"アドレナリン投与を検討する。"},
+          {id:"wait",text:"もう30秒、現状のまま人工呼吸を続ける。"}
+        ],
+        correct:"ppv",
+        why:"人工呼吸後の心拍が60〜100/分未満なので、人工呼吸(a)の枠へ戻る。注記(b)のとおり、胸骨圧迫の前に有効な換気の確保に努める。",
+        src:SRC.algo+"（人工呼吸後の心拍 60〜100/分未満 → 人工呼吸(a)へ）／注記(b)",
+        hint:"心拍60〜100/分未満の矢印はどこを向いている？60/分未満ではないことを確認しな。"
+      },
+      {
+        t:90,scene:"換気修正後の再評価",hrGen:HR.recovery,spo2:true,
+        findingsPool:[
+          ["換気の修正を行い、さらに30秒間人工呼吸を継続した。","自発呼吸が出現し、啼泣あり。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"back",text:"呼吸・心拍の評価へ戻る。"},
+          {id:"post",text:"蘇生後のケアと観察へ進む。"},
+          {id:"comp",text:"胸骨圧迫を開始する。"},
+          {id:"cpap",text:"SpO₂モニタを装着し、CPAPまたは酸素投与を行う。"}
+        ],
+        correct:"back",
+        why:"心拍100/分以上に回復し、自発呼吸も出現したので、呼吸・心拍の評価へ戻る。",
+        src:SRC.algo+"（人工呼吸後の心拍 100/分以上 → 呼吸・心拍へ戻る）",
+        hint:"心拍100/分以上の矢印はどこを向いている？"
+      }
+    ]
+  },
+
+  {
+    id:"P11",name:"最重症→胸骨圧迫→アドレナリン→原因検索",minWeeks:24,maxWeeks:32,extraTags:[],
+    titleFindings:["啼泣なし、筋緊張なし、呼吸なし","心拍は極めて遅い","皮膚は蒼白"],
+    path:["出生直後の評価：いずれかを認める → 初期処置","初期処置後：自発呼吸なし・心拍<100 → 人工呼吸","人工呼吸30秒後：心拍<60 → 換気確認・気管挿管検討のうえ胸骨圧迫","胸骨圧迫30秒後：心拍<60 → アドレナリン投与を検討","アドレナリン後：心拍<60 → 原因検索と生理食塩水投与を検討"],
+    steps:[
+      {
+        t:0,scene:"出生",hrGen:null,spo2:false,
+        findingsPool:[
+          ["{w}で出生。","啼泣はない。四肢は完全に弛緩している。","呼吸運動はみられない。皮膚は蒼白。"]
+        ],
+        prompt:"まず何をする？",
+        options:[
+          {id:"initial",text:"初期処置を行う。保温を強化する。"},
+          {id:"routine",text:"ルーチンケアを行う。"},
+          {id:"comp",text:"ただちに胸骨圧迫を開始する。"},
+          {id:"ppv",text:"初期処置を飛ばして、すぐ人工呼吸を開始する。"}
+        ],
+        correct:"initial",
+        why:"3項目すべてを認めるので初期処置へ。超早産〜早産児では保温が特に重要。",
+        src:SRC.algo+"（いずれかを認める）／"+SRC.sum+" 2.体温維持",
+        hint:"3項目すべて認めているで。"
+      },
+      {
+        t:30,scene:"初期処置のあと",hrGen:HR.veryLow,spo2:false,
+        findingsPool:[
+          ["初期処置を行った。","自発呼吸はみられない。","心拍は極めて遅く、聴診でも弱い。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"ppv",text:"人工呼吸（a）を開始し、SpO₂モニタを装着。ECGモニタ装着を検討する。"},
+          {id:"cpap",text:"CPAPまたは酸素投与で様子をみる。"},
+          {id:"comp",text:"胸骨圧迫を開始する。"},
+          {id:"adr",text:"アドレナリン投与を検討する。"}
+        ],
+        correct:"ppv",
+        why:"自発呼吸なし・心拍100/分未満なので人工呼吸へ。",
+        src:SRC.algo+"（自発呼吸なし あるいは 心拍100/分未満 → 人工呼吸(a)）",
+        hint:"自発呼吸なしの矢印はどこを向いている？"
+      },
+      {
+        t:60,scene:"人工呼吸30秒後の評価",hrGen:HR.veryLow,spo2:true,
+        findingsPool:[
+          ["有効な人工呼吸を30秒間行った。胸郭の上昇は確認できている。","自発呼吸は依然みられない。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"comp",text:"換気が適切か必ず確認し、気管挿管を検討したうえで、人工呼吸＋酸素と胸骨圧迫（1:3）へ進む。"},
+          {id:"adr",text:"ただちにアドレナリン投与を検討する。"},
+          {id:"wait",text:"もう30秒、人工呼吸だけを続ける。"},
+          {id:"ppv",text:"人工呼吸の方法を変えて、もう一度30秒行う。"}
+        ],
+        correct:"comp",
+        why:"人工呼吸を30秒以上行っても心拍60/分未満なので胸骨圧迫へ。注記(b)のとおり、まず有効な換気の確保を確認し、気管挿管を検討する。",
+        src:SRC.algo+" 注記(b)／"+SRC.nl+" ⅸb",
+        hint:"心拍60/分未満の矢印はどこを向いている？注記(b)の「前に」を見落とさんといてな。"
+      },
+      {
+        t:90,scene:"胸骨圧迫30秒後の評価",hrGen:HR.veryLow,spo2:true,
+        findingsPool:[
+          ["人工呼吸＋酸素と胸骨圧迫（1:3）を15サイクル、およそ30秒間行った。","心拍の評価中も人工呼吸は継続している。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"adr",text:"アドレナリン投与を検討する。"},
+          {id:"back",text:"胸骨圧迫を中止して人工呼吸のみに戻る。"},
+          {id:"cause",text:"原因検索と生理食塩水投与を検討する。"},
+          {id:"wait",text:"もう30秒、胸骨圧迫を継続する。"}
+        ],
+        correct:"adr",
+        why:"胸骨圧迫を行っても心拍60/分未満が続くので、アドレナリン投与の検討へ。",
+        src:SRC.algo+"（胸骨圧迫後の心拍 60/分未満 → アドレナリン投与を検討）",
+        hint:"胸骨圧迫後の心拍60/分未満の矢印はどこを向いている？"
+      },
+      {
+        t:120,scene:"アドレナリン投与後の評価",hrGen:HR.veryLow,spo2:true,
+        findingsPool:[
+          ["アドレナリン投与を検討し、人工呼吸＋酸素と胸骨圧迫を継続した。","およそ30秒後の評価。"]
+        ],
+        prompt:"つぎの行動は？",
+        options:[
+          {id:"cause",text:"原因検索と生理食塩水投与を検討する。"},
+          {id:"back",text:"胸骨圧迫を中止し、人工呼吸へ戻る。"},
+          {id:"adr",text:"アドレナリンを追加投与する。"},
+          {id:"post",text:"蘇生後のケアと観察へ進む。"}
+        ],
+        correct:"cause",
+        why:"アドレナリン投与後も心拍60/分未満が続くので、原因検索と生理食塩水投与を検討する。図の最下段の検討枠へ。",
+        src:SRC.algo+"（アドレナリン後の心拍 60/分未満 → 原因検索と生理食塩水投与を検討）",
+        hint:"アドレナリン後も心拍60/分未満の矢印はどこを向いている？"
+      }
+    ]
+  }
+];
+
+/* ---------- scenario generator ---------- */
+function generateScenario(pt){
+  const weeks=randInt(pt.minWeeks,pt.maxWeeks);
+  const days=randInt(0,6);
+  const weeksStr=`在胎${weeks}週${days}日`;
+  const tags=buildTags(weeks,pt.extraTags);
+  const title=`${weeksStr}。${pick(pt.titleFindings)}`;
+
+  const steps=pt.steps.map(st=>{
+    const findings=pick(st.findingsPool).map(f=>f.replace(/\{w\}/g,weeksStr));
+    let hr=null,hrCalc=null;
+    if(st.hrGen){
+      hr=st.hrGen();
+      hrCalc=`6秒間の聴診で${Math.round(hr/10)}拍 × 10`;
+    }
+    return{
+      t:st.t,scene:st.scene,findings,hr,hrCalc,
+      prompt:st.prompt,
+      options:st.options.map(o=>({id:o.id,text:o.text})),
+      correct:st.correct,
+      why:st.why,src:st.src,hint:st.hint,spo2:st.spo2
+    };
+  });
+
+  return{
+    id:pt.id+"_"+Math.random().toString(36).slice(2,6),
+    title,weeks:weeksStr,tags,
+    path:pt.path,
+    steps
+  };
+}
+
+function generateScenarioSet(count=9){
+  const out=[];
+  const pool=shuffle(PATH_TEMPLATES);
+  for(let i=0;i<count;i++){
+    out.push(generateScenario(pool[i%pool.length]));
+  }
+  return out;
+}
+
+/* ---------- fixed scenarios (v4 equivalent) ---------- */
+const FIXED_SCENARIOS=[
+  generateScenario(PATH_TEMPLATES[0]),
+  generateScenario(PATH_TEMPLATES[1]),
+  generateScenario(PATH_TEMPLATES[2]),
+  generateScenario(PATH_TEMPLATES[3]),
+  generateScenario(PATH_TEMPLATES[4]),
+  generateScenario(PATH_TEMPLATES[5]),
+  generateScenario(PATH_TEMPLATES[6]),
+  generateScenario(PATH_TEMPLATES[7]),
+  generateScenario(PATH_TEMPLATES[8])
+];
+
+/* ---------- state ---------- */
+let order=[];
+let cursor=0;
+let stepIdx=0;
+let taken=[];
+let locked=false;
+const MAXT=180;
+
+const $=id=>document.getElementById(id);
+
+/* ---------- clock ---------- */
+function buildTrack(){
+  const track=$("clockTrack");
+  let html="";
+  for(let t=0;t<=MAXT;t+=30){
+    const pct=t/MAXT*100;
+    html+=`<div class="tick" style="left:${pct}%"></div>`;
+    if(t%60===0) html+=`<div class="tlab" style="left:${pct}%">${t}</div>`;
+  }
+  html+=`<div class="clock-mark" id="clockMark" style="left:0%"></div>`;
+  track.innerHTML=html;
+}
+function setClock(t){
+  $("clockNum").textContent=t;
+  const mark=$("clockMark");
+  if(mark) mark.style.left=Math.min(100,t/MAXT*100)+"%";
+}
+
+/* ---------- SpO2 table ---------- */
+const SPO2_TABLE=`
+<table class="spo2-table">
+  <thead><tr><th>経過時間</th><th>目標SpO₂</th></tr></thead>
+  <tbody>
+    <tr><td>1分</td><td>60%以上</td></tr>
+    <tr><td>3分</td><td>70%以上</td></tr>
+    <tr><td>5分</td><td>80%以上</td></tr>
+    <tr><td>10分</td><td>90%以上</td></tr>
+  </tbody>
+</table>
+<p class="spo2-note">※経過時間の起算点・上限値・記載以外の時点は図中に記載がありません（要確認）。</p>`;
+
+/* ---------- render ---------- */
+function startScenario(list){
+  order=list;
+  cursor=0; stepIdx=0; taken=[];
+  $("startPanel").classList.add("hidden");
+  $("gamePanel").classList.remove("hidden");
+  renderStep();
+  $("gamePanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function renderCase(){
+  const sc=order[cursor];
+  $("caseId").textContent="CASE "+String(cursor+1).padStart(2,"0")+" / "+order.length;
+  $("caseTitle").textContent=sc.title;
+  $("caseTags").innerHTML=`<span class="tag">${esc(sc.weeks)}</span>`+
+    sc.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("");
+  $("stepCount").textContent=(stepIdx+1)+" / "+sc.steps.length;
+}
+
+function renderStep(){
+  const sc=order[cursor];
+  const st=sc.steps[stepIdx];
+  locked=false;
+  renderCase();
+  setClock(st.t);
+  $("clockScene").textContent=st.scene;
+
+  const hrBlock=(st.hr===null||st.hr===undefined)?"":`
+    <div class="hr-box">
+      <span class="hr-num">${st.hr}<small>/分</small></span>
+      ${st.hrCalc?`<span class="hr-calc">${esc(st.hrCalc)}</span>`:""}
+    </div>`;
+
+  const spo2Block=st.spo2?`
+    <div class="spo2-wrap">
+      <button class="spo2-btn" type="button" id="spo2Btn" aria-expanded="false">📋 SpO₂目標表を見る</button>
+      <div class="spo2-panel" id="spo2Panel">${SPO2_TABLE}</div>
+    </div>`:"";
+
+  const opts=shuffle(st.options);
+  const buttons=opts.map((o,i)=>`
+    <button class="choice" type="button" data-id="${esc(o.id)}">
+      <span class="choice-no">${i+1}</span>
+      <span class="choice-txt">${esc(o.text)}</span>
+    </button>`).join("");
+
+  $("stepPanel").innerHTML=`
+    <div class="findings">
+      <b>PRESENTED FINDINGS</b>
+      <ul>${st.findings.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>
+      ${hrBlock}
+    </div>
+    ${spo2Block}
+    <p class="prompt">${esc(st.prompt)}</p>
+    <div class="choices" role="group" aria-label="行動の選択肢">${buttons}</div>
+    <div id="fb"></div>`;
+
+  if(st.spo2){
+    $("spo2Btn").addEventListener("click",()=>{
+      const panel=$("spo2Panel");
+      const btn=$("spo2Btn");
+      const open=panel.classList.toggle("open");
+      btn.setAttribute("aria-expanded",String(open));
+      btn.textContent=open?"📋 SpO₂目標表を閉じる":"📋 SpO₂目標表を見る";
+    });
+  }
+
+  $("stepPanel").querySelectorAll(".choice").forEach(b=>{
+    b.addEventListener("click",()=>answer(b.dataset.id,st));
+  });
+}
+
+function answer(id,st){
+  if(locked) return;
+  const ok=id===st.correct;
+  const btns=$("stepPanel").querySelectorAll(".choice");
+
+  if(!ok){
+    btns.forEach(b=>{
+      if(b.dataset.id===id){ b.classList.add("is-wrong"); b.disabled=true; b.classList.add("shake"); }
+    });
+    setTimeout(()=>btns.forEach(b=>b.classList.remove("shake")),400);
+
+    $("fb").innerHTML=`
+      <div class="fb no">
+        <h3>その一手は、図の分岐とちがう</h3>
+        <p>${esc(st.hint||"提示された所見をもう一度読んで、アルゴリズムのどの分岐に当たるか考えてみてな。")}</p>
+        <p style="font-size:.86rem;color:var(--muted)">時間は進めへん。選び直してみ。残りの選択肢から選んでな。</p>
+      </div>`;
+    return;
+  }
+
+  locked=true;
+  btns.forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.id===st.correct) b.classList.add("is-right");
+  });
+
+  const isLast=stepIdx===order[cursor].steps.length-1;
+  const correctText=st.options.find(o=>o.id===st.correct).text;
+  taken.push({t:st.t,action:correctText});
+
+  $("fb").innerHTML=`
+    <div class="fb ok">
+      <h3>図の流れと一致</h3>
+      <p>${esc(st.why)}</p>
+      <p class="src"><b>根拠：</b>${esc(st.src)}</p>
+      <div class="fb-actions">
+        <button class="btn btn-quiet" id="nextBtn" type="button">
+          ${isLast?"この症例をふり返る":"次の30秒へ"}
+        </button>
+      </div>
+    </div>`;
+
+  $("nextBtn").addEventListener("click",()=>{
+    if(isLast){ finishCase(); }
+    else{
+      stepIdx+=1;
+      renderStep();
+      $("gamePanel").scrollIntoView({behavior:"smooth",block:"start"});
+    }
+  });
+}
+
+function finishCase(){
+  const sc=order[cursor];
+  const endT=sc.steps[sc.steps.length-1].t;
+  const pathList=taken.map(p=>`<li><span>${p.t}s</span>${esc(p.action)}</li>`).join("");
+  const correctPathList=sc.path.map((p,i)=>`<li><span>${i+1}</span>${esc(p)}</li>`).join("");
+
+  $("stepCount").textContent="完了";
+  setClock(endT);
+  $("clockScene").textContent="症例終了";
+  $("stepPanel").innerHTML=`
+    <div class="sum">
+      <div class="case-id">CASE COMPLETE</div>
+      <h2>${esc(sc.weeks)}の症例、通しで完走</h2>
+      <div class="big">${endT}<small>秒</small></div>
+      <p style="color:var(--muted);margin:.2rem 0 0">出生から最後の判断までの経過時間</p>
+      <div class="path">
+        <h3>あんたが選んだルート</h3>
+        <ol>${pathList}</ol>
+        <div class="correct-path">
+          <span class="correct-label">正解ルート</span>
+          <ol>${correctPathList}</ol>
+        </div>
+      </div>
+      <div class="fb-actions" style="justify-content:center">
+        <button class="btn btn-go" id="nextCaseBtn" type="button">
+          ${cursor+1<order.length?"次の症例へ":"もう一度ランダム生成"}
+        </button>
+        ${cursor+1<order.length?`<button class="btn btn-quiet" id="restartBtn" type="button">最初の症例から</button>`:""}
+      </div>
+    </div>`;
+
+  $("nextCaseBtn").addEventListener("click",()=>{
+    if(cursor+1<order.length){
+      cursor+=1; stepIdx=0; taken=[];
+      renderStep();
+      $("gamePanel").scrollIntoView({behavior:"smooth",block:"start"});
+    } else {
+      startScenario(generateScenarioSet(9));
+    }
+  });
+  const rb=$("restartBtn");
+  if(rb) rb.addEventListener("click",()=>startScenario(generateScenarioSet(9)));
+}
+
+/* ---------- boot ---------- */
+buildTrack();
+$("startBtn").addEventListener("click",()=>{ taken=[]; startScenario(generateScenarioSet(9)); });
+$("fixedBtn").addEventListener("click",()=>{ taken=[]; startScenario(FIXED_SCENARIOS.map(s=>generateScenario(PATH_TEMPLATES.find(p=>p.id===s.id.split("_")[0])))); });
+</script>
+
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('service-worker.js')
+    .then(reg=>console.log('SW registered:',reg.scope))
+    .catch(err=>console.log('SW error:',err));
+}
+</script>
+</body>
+</html>
